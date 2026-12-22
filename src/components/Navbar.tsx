@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi';
 
 const NAV_ITEMS = [
@@ -13,16 +13,21 @@ const NAV_ITEMS = [
 const Navbar: React.FC = () => {
   const [activeLink, setActiveLink] = useState<string>('');
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const progressRef = useRef<HTMLDivElement | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let frameId: number | null = null;
+
+    const update = () => {
+      frameId = null;
       const scrollY = window.scrollY;
       setIsScrolled(scrollY > 20);
 
+      // Progres baca ditulis langsung ke DOM agar tidak memicu render ulang di setiap scroll.
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(docHeight > 0 ? Math.min(100, (scrollY / docHeight) * 100) : 0);
+      const progress = docHeight > 0 ? Math.min(1, scrollY / docHeight) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
 
       if (scrollY < 120) {
         setActiveLink('');
@@ -41,9 +46,18 @@ const Navbar: React.FC = () => {
       }
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (frameId === null) frameId = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
+    };
   }, []);
 
   useEffect(() => {
@@ -67,8 +81,9 @@ const Navbar: React.FC = () => {
       {/* Indikator progres baca halaman */}
       <div className="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
         <div
-          className="h-full bg-cobalt transition-[width] duration-150 ease-out"
-          style={{ width: `${scrollProgress}%` }}
+          ref={progressRef}
+          className="h-full w-full bg-cobalt origin-left"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
@@ -121,7 +136,7 @@ const Navbar: React.FC = () => {
             href="#contact"
             className="inline-flex items-center gap-2 bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-colors duration-200"
           >
-            Mulai Proyek
+            Diskusikan proyek
             <FiArrowUpRight className="text-base" aria-hidden="true" />
           </a>
         </div>
@@ -171,7 +186,7 @@ const Navbar: React.FC = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             className="mt-3 inline-flex items-center justify-center gap-2 bg-cobalt hover:bg-cobalt-deep text-white font-semibold py-3.5 px-5 rounded-full transition-colors"
           >
-            Diskusikan Proyek Anda
+            Diskusikan proyek
             <FiArrowUpRight size={18} aria-hidden="true" />
           </a>
         </div>

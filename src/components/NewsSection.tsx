@@ -1,42 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FiArrowUpRight, FiX } from 'react-icons/fi';
 import { NEWS_ARTICLES, type NewsArticle } from '../data/studioData';
+import Modal from './Modal';
 
 const NewsSection: React.FC = () => {
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
 
   const [featured, ...secondaryArticles] = NEWS_ARTICLES;
 
-  useEffect(() => {
-    if (!activeArticle) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveArticle(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [activeArticle]);
-
   return (
     <section id="news" className="bg-canvas py-20 lg:py-28 border-b border-hairline">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-hairline">
           <div className="max-w-2xl">
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
-              Catatan rekayasa, kabar studio, dan kontribusi komunitas.
+            <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
+              Kabar terbaru dari studio.
             </h2>
           </div>
           <p className="text-graphite text-base max-w-md leading-relaxed">
-            Dokumentasi pembaruan metode kerja kami serta inisiatif kolaborasi bersama ekosistem
-            digital lokal.
+            Cara kerja kami, kabar tim, dan kegiatan bersama komunitas digital lokal.
           </p>
         </div>
 
@@ -57,8 +39,8 @@ const NewsSection: React.FC = () => {
                   <span className="px-3 py-1 rounded-full bg-cobalt-tint text-cobalt font-semibold">
                     {featured.category}
                   </span>
-                  <span className="font-mono text-pewter">{featured.date}</span>
-                  <span className="font-mono text-pewter">· {featured.readTime}</span>
+                  <span className="tabular-nums text-pewter">{featured.date}</span>
+                  <span className="tabular-nums text-pewter">· {featured.readTime}</span>
                 </div>
 
                 <h3 className="mt-4 font-display font-extrabold text-2xl sm:text-3xl text-ink leading-snug">
@@ -73,7 +55,7 @@ const NewsSection: React.FC = () => {
                     onClick={() => setActiveArticle(featured)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-cobalt-deep transition-colors cursor-pointer"
                   >
-                    Baca Selengkapnya
+                    Baca artikel
                     <FiArrowUpRight size={16} aria-hidden="true" />
                   </button>
                 </div>
@@ -102,7 +84,7 @@ const NewsSection: React.FC = () => {
                       <span className="px-2.5 py-0.5 rounded-full bg-stone-subtle text-ink font-medium">
                         {article.category}
                       </span>
-                      <span className="font-mono text-pewter">{article.date}</span>
+                      <span className="tabular-nums text-pewter">{article.date}</span>
                     </div>
                     <h3 className="mt-2.5 font-display font-bold text-lg text-ink leading-snug">
                       {article.title}
@@ -113,13 +95,13 @@ const NewsSection: React.FC = () => {
                 <p className="mt-3.5 text-sm text-graphite leading-relaxed">{article.summary}</p>
 
                 <div className="mt-5 pt-4 border-t border-hairline flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-pewter">{article.readTime}</span>
+                  <span className="tabular-nums text-xs text-pewter">{article.readTime}</span>
                   <button
                     type="button"
                     onClick={() => setActiveArticle(article)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-cobalt-deep transition-colors cursor-pointer"
                   >
-                    Baca Artikel
+                    Baca artikel
                     <FiArrowUpRight size={15} aria-hidden="true" />
                   </button>
                 </div>
@@ -130,18 +112,9 @@ const NewsSection: React.FC = () => {
       </div>
 
       {/* Dialog Baca Artikel Lengkap */}
-      {activeArticle && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/80 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="article-modal-title"
-          onClick={() => setActiveArticle(null)}
-        >
-          <div
-            className="bg-paper text-ink rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-stage"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={activeArticle !== null} onClose={() => setActiveArticle(null)} labelledBy="article-modal-title">
+        {activeArticle && (
+          <>
             <div className="relative aspect-[16/8] bg-stone-subtle overflow-hidden">
               <img
                 src={activeArticle.imageUrl}
@@ -163,8 +136,8 @@ const NewsSection: React.FC = () => {
                 <span className="px-3 py-1 rounded-full bg-cobalt-tint text-cobalt font-semibold">
                   {activeArticle.category}
                 </span>
-                <span className="font-mono text-pewter">{activeArticle.date}</span>
-                <span className="font-mono text-pewter">· {activeArticle.readTime}</span>
+                <span className="tabular-nums text-pewter">{activeArticle.date}</span>
+                <span className="tabular-nums text-pewter">· {activeArticle.readTime}</span>
               </div>
 
               <h3
@@ -187,13 +160,13 @@ const NewsSection: React.FC = () => {
                   onClick={() => setActiveArticle(null)}
                   className="px-5 py-2.5 rounded-full bg-ink hover:bg-ink-elevated text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  Selesai Membaca
+                  Tutup
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </section>
   );
 };

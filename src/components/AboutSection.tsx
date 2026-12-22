@@ -11,26 +11,32 @@ const MILESTONES: MilestoneStat[] = [
   {
     target: 100,
     suffix: '+',
-    label: 'Proyek Selesai',
-    note: 'Aplikasi web, mobile, dan perombakan antarmuka lintas industri.',
+    label: 'Proyek selesai',
+    note: 'Aplikasi web, aplikasi mobile, dan redesain dari berbagai industri.',
   },
   {
     target: 50,
     suffix: '+',
-    label: 'Mitra Startup & Bisnis',
-    note: 'Kolaborasi jangka panjang dengan tingkat keberlanjutan proyek tinggi.',
+    label: 'Mitra startup & bisnis',
+    note: 'Sebagian besar kembali untuk proyek berikutnya.',
   },
   {
     target: 15,
     suffix: 'k+',
-    label: 'Jam Rekayasa & Riset',
-    note: 'Dedikasi tim inti pada arsitektur kode bersih dan pengujian pengguna.',
+    label: 'Jam kerja tim',
+    note: 'Untuk desain, pengembangan, dan uji coba dengan pengguna.',
   },
 ];
 
+const startValue = (target: number) => Math.max(1, Math.round(target * 0.55));
+
 const AboutSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [counts, setCounts] = useState<number[]>(() => MILESTONES.map((m) => m.target));
+  const [counts, setCounts] = useState<number[]>(() => {
+    // Mulai dari nilai awal animasi agar angka tidak "turun" dulu saat animasi dimulai.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return MILESTONES.map((m) => (reduce ? m.target : startValue(m.target)));
+  });
   const hasAnimatedRef = useRef<boolean>(false);
 
   useEffect(() => {
@@ -49,7 +55,9 @@ const AboutSection: React.FC = () => {
             const elapsed = Math.min(1, (now - startTime) / duration);
             const eased = 1 - Math.pow(1 - elapsed, 3);
             setCounts(
-              MILESTONES.map((m) => Math.max(1, Math.round(m.target * (0.55 + 0.45 * eased))))
+              MILESTONES.map((m) =>
+                Math.round(startValue(m.target) + (m.target - startValue(m.target)) * eased)
+              )
             );
             if (elapsed < 1) {
               requestAnimationFrame(tick);
@@ -103,21 +111,19 @@ const AboutSection: React.FC = () => {
 
           {/* Kolom Kanan: Narasi Tentang Kami & Rekam Jejak */}
           <div className="lg:col-span-7">
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
-              Mitra rekayasa produk yang menerjemahkan visi bisnis menjadi perangkat lunak andal.
+            <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
+              Satu tim untuk desain, kode, dan rilis produk Anda.
             </h2>
 
             <div className="mt-6 space-y-4 text-graphite text-base sm:text-lg leading-relaxed max-w-[65ch]">
               <p>
-                ARKA Studio adalah studio produk digital yang berfokus pada penyediaan solusi
-                teknologi terukur. Sejak didirikan, kami membantu founder startup dan perusahaan di
-                Indonesia meluncurkan platform web, aplikasi seluler, serta sistem desain antarmuka
-                yang siap dipakai ribuan pengguna nyata.
+                ARKA Studio membantu founder startup dan perusahaan di Indonesia meluncurkan aplikasi
+                web, aplikasi mobile, dan design system yang dipakai pengguna sungguhan setiap hari.
               </p>
               <p>
-                Kami bekerja bukan sebagai vendor lepas tangan, melainkan perpanjangan tim produk
-                Anda—menyatukan riset UX, kejelasan arsitektur kode, dan ketepatan jadwal rilis di
-                bawah satu atap.
+                Kami tidak menyerahkan file lalu menghilang. Kami bekerja seperti bagian dari tim
+                produk Anda: ikut riset pengguna, menjaga kode tetap rapi, dan memastikan jadwal rilis
+                tercapai.
               </p>
             </div>
 
@@ -125,7 +131,7 @@ const AboutSection: React.FC = () => {
             <div className="mt-10 pt-8 border-t border-hairline grid grid-cols-1 sm:grid-cols-3 gap-8">
               {MILESTONES.map((stat, idx) => (
                 <div key={stat.label} className="flex flex-col">
-                  <p className="font-mono font-semibold text-3xl sm:text-4xl text-ink tracking-tight">
+                  <p className="tabular-nums font-semibold text-3xl sm:text-4xl text-ink tracking-tight">
                     {counts[idx]}
                     <span className="text-cobalt">{stat.suffix}</span>
                   </p>

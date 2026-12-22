@@ -35,14 +35,14 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) =>
         {/* Header Split Arsitektural */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-12 border-b border-hairline">
           <div className="lg:col-span-7">
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
-              Tiga disiplin terpadu dari perumusan desain hingga rilis produksi.
+            <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
+              Pilih yang Anda butuhkan: web, mobile, atau desain produk.
             </h2>
           </div>
           <div className="lg:col-span-5">
             <p className="text-graphite text-base leading-relaxed">
-              Pilih lini kapabilitas di bawah untuk melihat rincian hasil kerja, tumpukan teknologi,
-              serta estimasi durasi pengerjaan standar studio kami.
+              Pilih salah satu layanan untuk melihat hasil kerja, teknologi yang dipakai, dan
+              perkiraan durasinya.
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) =>
                       {service.category}
                     </span>
                     <span
-                      className={`font-mono text-xs px-2.5 py-1 rounded-full ${
+                      className={`tabular-nums text-xs px-2.5 py-1 rounded-full ${
                         isSelected
                           ? 'bg-ink-elevated text-silver-tint'
                           : 'bg-canvas text-pewter'
@@ -120,7 +120,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) =>
               <h3 className="font-display font-extrabold text-2xl sm:text-3xl text-ink">
                 {activeService.title}
               </h3>
-              <span className="font-mono text-xs font-medium px-3 py-1.5 rounded-full bg-cobalt-tint text-cobalt">
+              <span className="tabular-nums text-xs font-medium px-3 py-1.5 rounded-full bg-cobalt-tint text-cobalt">
                 Estimasi {activeService.timeline}
               </span>
             </div>
@@ -132,7 +132,7 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) =>
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div>
                 <h4 className="font-display font-bold text-base text-ink mb-3.5">
-                  Cakupan Hasil Kerja
+                  Cakupan hasil kerja
                 </h4>
                 <ul className="space-y-2.5">
                   {activeService.deliverables.map((item) => (
@@ -148,13 +148,13 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) =>
 
               <div>
                 <h4 className="font-display font-bold text-base text-ink mb-3.5">
-                  Teknologi &amp; Standar
+                  Teknologi &amp; standar
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {activeService.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="font-mono text-xs px-3 py-1.5 rounded-full bg-canvas border border-hairline text-ink"
+                      className="tabular-nums text-xs px-3 py-1.5 rounded-full bg-canvas border border-hairline text-ink"
                     >
                       {tech}
                     </span>
@@ -168,14 +168,14 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) =>
 
             <div className="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
               <p className="text-sm text-pewter">
-                Butuh cakupan khusus untuk tim Anda? Kami siap sesuaikan ruang lingkupnya.
+                Butuh kombinasi layanan? Ruang lingkupnya bisa disesuaikan.
               </p>
               <button
                 type="button"
                 onClick={() => onSelectService?.(activeService.category)}
                 className="inline-flex items-center gap-2 bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold px-5 py-3 rounded-full transition-colors cursor-pointer"
               >
-                Konsultasikan {activeService.category}
+                Konsultasi {activeService.category}
                 <FiArrowUpRight size={16} aria-hidden="true" />
               </button>
             </div>

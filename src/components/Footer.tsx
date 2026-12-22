@@ -20,7 +20,7 @@ const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-ink-border">
           {/* Identitas Studio */}
           <div className="lg:col-span-5">
-            <a href="#" className="inline-flex items-center gap-3">
+            <a href="#main-content" className="inline-flex items-center gap-3">
               <span className="w-10 h-10 rounded-lg bg-paper flex items-center justify-center overflow-hidden shrink-0">
                 <img
                   src="/logo.jpg"
@@ -75,27 +75,27 @@ const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
             <ul className="mt-4 space-y-2.5 text-sm text-silver-tint">
               <li>
                 <a href="#about" className="hover:text-white transition-colors">
-                  Tentang Studio
+                  Tentang studio
                 </a>
               </li>
               <li>
                 <a href="#services" className="hover:text-white transition-colors">
-                  Layanan &amp; Kapabilitas
+                  Layanan
                 </a>
               </li>
               <li>
                 <a href="#portfolio" className="hover:text-white transition-colors">
-                  Studi Kasus Terpilih
+                  Portofolio
                 </a>
               </li>
               <li>
                 <a href="#team" className="hover:text-white transition-colors">
-                  Tim Inti
+                  Tim inti
                 </a>
               </li>
               <li>
                 <a href="#news" className="hover:text-white transition-colors">
-                  Jurnal &amp; Kabar
+                  Jurnal
                 </a>
               </li>
             </ul>
@@ -103,7 +103,7 @@ const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
 
           {/* Lini Layanan */}
           <div className="lg:col-span-4">
-            <h3 className="font-display font-bold text-sm text-white">Mulai Berdasarkan Layanan</h3>
+            <h3 className="font-display font-bold text-sm text-white">Konsultasi layanan</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-silver-tint">
               {(['Web Development', 'Mobile App', 'UI/UX Design'] as ServiceCategory[]).map(
                 (srv) => (
@@ -113,29 +113,35 @@ const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
                       onClick={() => onSelectService?.(srv)}
                       className="hover:text-white transition-colors cursor-pointer text-left"
                     >
-                      Konsultasi {srv}
+                      {srv}
                     </button>
                   </li>
                 )
               )}
             </ul>
-            <p className="mt-5 font-mono text-xs text-silver-tint">
-              Jakarta, ID · halo@arkastudio.id
+            <p className="mt-5 tabular-nums text-xs text-silver-tint">
+              Jakarta, ID · halo@arkastudio.example
             </p>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver-tint">
-          <p>
-            &copy; <span className="font-mono">{currentYear}</span> ARKA Studio. Seluruh hak cipta
-            dilindungi.
-          </p>
+          <div className="text-center sm:text-left">
+            <p>
+              &copy; <span className="tabular-nums">{currentYear}</span> ARKA Studio. Seluruh hak cipta
+              dilindungi.
+            </p>
+            <p className="mt-1">
+              Situs proyek demo. Nama studio, tim, klien, studi kasus, dan angka di halaman ini
+              bersifat fiktif.
+            </p>
+          </div>
           <button
             type="button"
             onClick={scrollToTop}
             className="inline-flex items-center gap-1.5 text-silver-tint hover:text-white transition-colors cursor-pointer"
           >
-            Kembali ke Atas
+            Kembali ke atas
             <FiArrowUp size={14} aria-hidden="true" />
           </button>
         </div>

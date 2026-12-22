@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FiArrowUpRight, FiX } from 'react-icons/fi';
 import {
   PORTFOLIO_ITEMS,
   type PortfolioCaseStudy,
   type ServiceCategory,
 } from '../data/studioData';
+import Modal from './Modal';
 
 type FilterOption = 'Semua' | ServiceCategory;
 
@@ -23,24 +24,6 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
       ? PORTFOLIO_ITEMS
       : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
 
-  useEffect(() => {
-    if (!selectedCase) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedCase(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedCase]);
-
   const handleStartSimilarProject = (category: ServiceCategory) => {
     setSelectedCase(null);
     onSelectService?.(category);
@@ -52,12 +35,11 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
         {/* Header & Bar Filter Kategori */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-ink-border">
           <div className="max-w-2xl">
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.65rem] text-white leading-[1.12]">
-              Karya terpilih yang memecahkan hambatan operasional nyata.
+            <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] text-white leading-[1.12]">
+              Proyek yang sudah kami kerjakan, lengkap dengan hasilnya.
             </h2>
             <p className="mt-4 text-silver-tint text-base leading-relaxed">
-              Setiap studi kasus merangkum tantangan awal, pendekatan arsitektur atau desain yang
-              diterapkan, serta dampaknya bagi bisnis mitra.
+              Setiap studi kasus berisi masalah awal klien, solusi yang kami bangun, dan hasilnya.
             </p>
           </div>
 
@@ -85,7 +67,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                   }`}
                 >
                   <span>{tab}</span>
-                  <span className="font-mono text-xs opacity-80">{count}</span>
+                  <span className="tabular-nums text-xs opacity-80">{count}</span>
                 </button>
               );
             })}
@@ -100,7 +82,8 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
             const isWide =
               filteredItems.length > 2 &&
               ((rowIndex % 2 === 0 && idx % 2 === 0) || (rowIndex % 2 === 1 && idx % 2 === 1));
-            const colSpanClass = isWide ? 'lg:col-span-7' : 'lg:col-span-5';
+            const colSpanClass =
+              filteredItems.length <= 2 ? 'lg:col-span-6' : isWide ? 'lg:col-span-7' : 'lg:col-span-5';
 
             return (
               <article
@@ -119,7 +102,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                       <span className="px-3 py-1 rounded-full text-xs font-medium bg-ink/85 text-white border border-ink-border backdrop-blur-sm">
                         {item.category}
                       </span>
-                      <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-ink/85 text-silver-tint border border-ink-border">
+                      <span className="tabular-nums text-xs px-2.5 py-1 rounded-full bg-ink/85 text-silver-tint border border-ink-border">
                         {item.year}
                       </span>
                     </div>
@@ -141,7 +124,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                     {item.stack.slice(0, 3).map((tech) => (
                       <span
                         key={tech}
-                        className="font-mono text-[11px] px-2.5 py-1 rounded-full bg-ink text-silver-tint border border-ink-border"
+                        className="tabular-nums text-xs px-2.5 py-1 rounded-full bg-ink text-silver-tint border border-ink-border"
                       >
                         {tech}
                       </span>
@@ -153,7 +136,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                     onClick={() => setSelectedCase(item)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-cobalt-tint transition-colors cursor-pointer"
                   >
-                    Bedah Studi Kasus
+                    Lihat studi kasus
                     <FiArrowUpRight size={16} aria-hidden="true" />
                   </button>
                 </div>
@@ -164,18 +147,9 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
       </div>
 
       {/* Modal Detail Studi Kasus */}
-      {selectedCase && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/80 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="case-modal-title"
-          onClick={() => setSelectedCase(null)}
-        >
-          <div
-            className="bg-paper text-ink rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-stage"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={selectedCase !== null} onClose={() => setSelectedCase(null)} labelledBy="case-modal-title">
+        {selectedCase && (
+          <>
             <div className="relative aspect-[16/8] bg-ink overflow-hidden">
               <img
                 src={selectedCase.imageUrl}
@@ -198,7 +172,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                   {selectedCase.category}
                 </span>
                 <span className="text-pewter">{selectedCase.clientType}</span>
-                <span className="font-mono text-pewter">· {selectedCase.year}</span>
+                <span className="tabular-nums text-pewter">· {selectedCase.year}</span>
               </div>
 
               <h3
@@ -210,7 +184,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
 
               <div className="mt-6 pt-6 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="font-display font-bold text-sm text-ink">Tantangan Awal</h4>
+                  <h4 className="font-display font-bold text-sm text-ink">Tantangan awal</h4>
                   <p className="mt-1.5 text-sm text-graphite leading-relaxed">
                     {selectedCase.challenge}
                   </p>
@@ -226,7 +200,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
               <div className="mt-6 grid grid-cols-2 gap-4 py-4 border-y border-hairline">
                 {selectedCase.impactMetrics.map((metric) => (
                   <div key={metric.label}>
-                    <p className="font-mono font-semibold text-2xl text-cobalt">{metric.value}</p>
+                    <p className="tabular-nums font-semibold text-2xl text-cobalt">{metric.value}</p>
                     <p className="text-xs text-pewter mt-0.5">{metric.label}</p>
                   </div>
                 ))}
@@ -237,7 +211,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                   {selectedCase.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="font-mono text-xs px-2.5 py-1 rounded-full bg-canvas border border-hairline text-ink"
+                      className="tabular-nums text-xs px-2.5 py-1 rounded-full bg-canvas border border-hairline text-ink"
                     >
                       {tech}
                     </span>
@@ -249,14 +223,14 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ onSelectService }) 
                   onClick={() => handleStartSimilarProject(selectedCase.category)}
                   className="inline-flex items-center gap-2 bg-cobalt hover:bg-cobalt-deep text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
                 >
-                  Bangun Proyek Serupa
+                  Diskusikan proyek serupa
                   <FiArrowUpRight size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </section>
   );
 };

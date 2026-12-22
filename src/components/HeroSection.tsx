@@ -21,15 +21,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSelectService }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Kolom Kiri: Tesis Utama Studio */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            <h1 className="font-display font-extrabold text-[2.4rem] sm:text-[3.1rem] xl:text-[3.55rem] leading-[1.06] tracking-[-0.03em] text-ink">
-              Membangun produk web &amp; mobile yang siap tumbuh bersama{' '}
-              <span className="text-cobalt">bisnis Anda.</span>
+            <h1 className="hero-title font-display text-[3.1rem] sm:text-[4rem] xl:text-[4.6rem] text-ink">
+              Kami membangun aplikasi web&nbsp;&amp;&nbsp;mobile, dari desain sampai rilis.
             </h1>
 
             <p className="mt-6 text-base sm:text-lg text-graphite leading-relaxed max-w-[54ch]">
-              ARKA Studio menyatukan rekayasa perangkat lunak berpresisi tinggi dan desain UI/UX
-              berpusat pada manusia dalam satu tim lintas disiplin—dari perumusan prototipe hingga
-              rilis produksi.
+              Desainer dan engineer kami bekerja dalam satu tim. Desain yang Anda setujui adalah
+              desain yang benar-benar dirilis, tanpa hilang di tengah jalan.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
@@ -37,14 +35,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSelectService }) => {
                 href="#contact"
                 className="inline-flex items-center justify-center gap-2 bg-cobalt hover:bg-cobalt-deep text-white font-semibold px-6 py-3.5 rounded-full transition-colors duration-200 w-full sm:w-auto"
               >
-                Mulai Diskusi Proyek
+                Diskusikan proyek
                 <FiArrowUpRight size={18} aria-hidden="true" />
               </a>
               <a
                 href="#portfolio"
                 className="inline-flex items-center justify-center gap-2 bg-paper hover:bg-stone-subtle text-ink border border-hairline hover:border-ink font-semibold px-6 py-3.5 rounded-full transition-colors duration-200 w-full sm:w-auto"
               >
-                Lihat Studi Kasus
+                Lihat portofolio
                 <FiArrowRight size={17} aria-hidden="true" />
               </a>
             </div>
@@ -55,7 +53,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSelectService }) => {
                 aria-hidden="true"
               />
               <p className="text-sm text-pewter">
-                Tersedia slot kolaborasi baru untuk pengembangan produk &amp; audit UX kuartal ini.
+                Masih ada slot untuk proyek baru kuartal ini.
               </p>
             </div>
           </div>
@@ -71,7 +69,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSelectService }) => {
           {CAPABILITY_STRIP.map((item) => (
             <div key={item.label} className="flex flex-col gap-1">
               <p className="font-display font-bold text-base text-ink">{item.label}</p>
-              <p className="font-mono text-xs text-pewter">{item.detail}</p>
+              <p className="tabular-nums text-xs text-pewter">{item.detail}</p>
             </div>
           ))}
         </div>

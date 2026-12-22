@@ -7,14 +7,14 @@ const TeamSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-12 border-b border-hairline">
           <div className="lg:col-span-7">
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
-              Dipimpin praktisi yang terlibat langsung di setiap baris kode dan layar.
+            <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
+              Anda bekerja langsung dengan orang yang membangun produk Anda.
             </h2>
           </div>
           <div className="lg:col-span-5">
             <p className="text-graphite text-base leading-relaxed">
-              Tanpa lapisan birokrasi berlapis—Anda berdiskusi langsung dengan arsitek sistem,
-              engineer utama, dan desainer prinsipal yang mengerjakan produk Anda.
+              Tidak ada perantara. Setiap diskusi melibatkan engineer dan desainer yang
+              mengerjakan proyek Anda.
             </p>
           </div>
         </div>
@@ -29,7 +29,7 @@ const TeamSection: React.FC = () => {
                   loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-500 ease-studio group-hover:scale-[1.03]"
                 />
-                <span className="absolute bottom-3 left-3 font-mono text-xs px-2.5 py-1 rounded-full bg-paper/95 text-ink border border-hairline">
+                <span className="absolute bottom-3 left-3 tabular-nums text-xs px-2.5 py-1 rounded-full bg-paper/95 text-ink border border-hairline">
                   {member.experience}
                 </span>
               </div>

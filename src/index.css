@@ -3,7 +3,6 @@
 @theme {
   --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
   --font-sans: "Geist", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-canvas: #F6F5F1;
   --color-paper: #FFFFFF;
@@ -35,14 +34,37 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+
+  /* Judul bagian: sedikit dirampingkan agar serumpun dengan judul hero. */
+  h2 {
+    font-stretch: 90%;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-cobalt);
     outline-offset: 3px;
   }
+}
+
+/*
+ * Satu-satunya momen tipografi yang berani: judul hero memakai sumbu lebar (wdth)
+ * Bricolage Grotesque yang dirampingkan dan diperbesar, sehingga bentuk hurufnya
+ * terasa tegak dan arsitektural, sejalan dengan simbol garis ARKA.
+ */
+.hero-title {
+  font-stretch: 82%;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  font-variation-settings: "opsz" 96;
 }
 
 /* Presisi transisi eksponensial khas studio */

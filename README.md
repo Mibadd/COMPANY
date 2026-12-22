@@ -1,6 +1,6 @@
 # Website Company Profile (React + TypeScript + Vite + Tailwind)
 
-Proyek website *company profile* modern dan responsif.
+Proyek demo website *company profile* modern dan responsif. ARKA Studio, tim, klien, studi kasus, dan angka di dalamnya fiktif, dan formulir kontak hanya mensimulasikan pengiriman (tanpa backend).
 
 ## 🚀 Teknologi
 
@@ -9,7 +9,7 @@ Proyek website *company profile* modern dan responsif.
 * TypeScript
 * Tailwind CSS v4
 * Swiper.js (untuk carousel)
-* AOS (untuk animasi scroll)
+* React Icons
 
 ## 🛠️ Menjalankan Proyek
 

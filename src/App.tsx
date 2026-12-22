@@ -1,27 +1,40 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
 import ServicesSection from './components/ServicesSection';
+import PortfolioSection from './components/PortfolioSection';
+import TeamSection from './components/TeamSection';
+import NewsSection from './components/NewsSection';
+import ContactForm from './components/ContactForm';
+import Footer from './components/Footer';
 import type { ServiceCategory } from './data/studioData';
-
-const PortfolioSection = lazy(() => import('./components/PortfolioSection'));
-const TeamSection = lazy(() => import('./components/TeamSection'));
-const NewsSection = lazy(() => import('./components/NewsSection'));
-const ContactForm = lazy(() => import('./components/ContactForm'));
-const Footer = lazy(() => import('./components/Footer'));
 
 function App() {
   const [selectedService, setSelectedService] = useState<ServiceCategory | null>(null);
 
+  // Link langsung seperti /#contact: gulir instan ke bagian tujuan setelah aplikasi terpasang,
+  // karena smooth scroll bawaan browser terputus selama gambar dan font masih dimuat.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
+
   const handleSelectService = useCallback((service: ServiceCategory) => {
     setSelectedService(service);
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      window.location.hash = 'contact';
-    }
+    // Ditunda satu tick agar dialog yang sedang ditutup selesai mengembalikan fokusnya
+    // lebih dulu; jika tidak, pengembalian fokus itu menggulir halaman kembali ke atas.
+    window.setTimeout(() => {
+      const heading = document.getElementById('contact-title');
+      if (!heading) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }, 0);
   }, []);
 
   return (
@@ -39,24 +52,13 @@ function App() {
         <HeroSection onSelectService={handleSelectService} />
         <AboutSection />
         <ServicesSection onSelectService={handleSelectService} />
-
-        <Suspense
-          fallback={
-            <div className="py-20 text-center font-mono text-sm text-pewter">
-              Memuat bagian berikutnya...
-            </div>
-          }
-        >
-          <PortfolioSection onSelectService={handleSelectService} />
-          <TeamSection />
-          <NewsSection />
-          <ContactForm selectedService={selectedService} />
-        </Suspense>
+        <PortfolioSection onSelectService={handleSelectService} />
+        <TeamSection />
+        <NewsSection />
+        <ContactForm selectedService={selectedService} />
       </main>
 
-      <Suspense fallback={null}>
-        <Footer onSelectService={handleSelectService} />
-      </Suspense>
+      <Footer onSelectService={handleSelectService} />
     </div>
   );
 }

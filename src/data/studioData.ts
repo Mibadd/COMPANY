@@ -72,8 +72,8 @@ export const HERO_SLIDES: HeroShowcaseSlide[] = [
     headline: 'Arsitektur web berkecepatan tinggi untuk operasional skala besar',
     summary:
       'Platform pemantauan rantai pasok real-time dengan waktu muat sub-detik dan visualisasi ribuan titik distribusi.',
-    metricValue: '0.4dtk',
-    metricLabel: 'Waktu muat rata-rata antarmuka (ilustratif)',
+    metricValue: '0,4 detik',
+    metricLabel: 'Waktu muat rata-rata antarmuka',
     stack: ['React 19', 'TypeScript', 'Edge Caching'],
     imageUrl:
       'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=80',
@@ -87,7 +87,7 @@ export const HERO_SLIDES: HeroShowcaseSlide[] = [
     summary:
       'Penyatuan 90+ komponen aksesibel lintas produk yang mempercepat rilis fitur baru oleh tim produk dan engineering.',
     metricValue: '+38%',
-    metricLabel: 'Penyelesaian alur onboarding (studi showcase)',
+    metricLabel: 'Penyelesaian alur onboarding',
     stack: ['Figma Tokens', 'Usability Lab', 'WCAG AA'],
     imageUrl:
       'https://images.unsplash.com/photo-1558655146-364adaf1fcc9?auto=format&fit=crop&w=1400&q=80',
@@ -100,8 +100,8 @@ export const HERO_SLIDES: HeroShowcaseSlide[] = [
     headline: 'Pengalaman mobile Android & iOS yang responsif di jaringan apa pun',
     summary:
       'Aplikasi belanja harian berarsitektur offline-first dengan sinkronisasi keranjang instan dan pelacakan kurir presisi.',
-    metricValue: '99.9%',
-    metricLabel: 'Sesi bebas crash lintas perangkat (ilustratif)',
+    metricValue: '99,9%',
+    metricLabel: 'Sesi bebas crash lintas perangkat',
     stack: ['Android', 'iOS', 'Offline-First Sync'],
     imageUrl:
       'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1400&q=80',
@@ -176,12 +176,12 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
     solution:
       'Membangun dashboard berbasis React & TypeScript dengan pemfilteran multi-dimensi instan, tabel virtualisasi untuk ribuan baris data, serta ekspor laporan terjadwal.',
     impactMetrics: [
-      { value: '75%', label: 'Pengurangan waktu rekap harian (studi showcase)' },
+      { value: '75%', label: 'Pengurangan waktu rekap harian' },
       { value: '12+', label: 'Cabang terhubung serentak' },
     ],
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Data Visualization'],
     imageUrl:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80',
   },
   {
     id: 'case-ecommerce-ux',
@@ -201,7 +201,7 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
     ],
     stack: ['Figma', 'User Research', 'Design System', 'Prototyping'],
     imageUrl:
-      'https://images.unsplash.com/photo-1558655146-364adaf1fcc9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&q=80',
   },
   {
     id: 'case-kurir-mobile',
@@ -216,7 +216,7 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
     solution:
       'Merancang antrean sinkronisasi latar belakang otomatis, pemindaian kode QR cepat satu tangan, serta mode kontras tinggi untuk penggunaan di bawah sinar matahari.',
     impactMetrics: [
-      { value: '<2dtk', label: 'Pemindaian & konfirmasi serah terima (ilustratif)' },
+      { value: '< 2 detik', label: 'Pemindaian & konfirmasi serah terima' },
       { value: 'iOS & Android', label: 'Rilis serentak dua platform' },
     ],
     stack: ['React Native', 'Android', 'iOS', 'Offline Queue'],
@@ -236,8 +236,8 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
     solution:
       'Menyusun tata letak editorial responsif dengan pemuatan gambar progresif, indeks proyek terstruktur, dan formulir pengajuan tender langsung.',
     impactMetrics: [
-      { value: '98/100', label: 'Skor performa Lighthouse (showcase)' },
-      { value: '3.2x', label: 'Durasi baca katalog proyek' },
+      { value: '98/100', label: 'Skor performa Lighthouse' },
+      { value: '3,2×', label: 'Durasi baca katalog proyek' },
     ],
     stack: ['Vite', 'React', 'TypeScript', 'Responsive Grid'],
     imageUrl:
@@ -256,8 +256,8 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
     solution:
       'Menghadirkan pemilihan jadwal dokter real-time, estimasi giliran panggil langsung di layar kunci ponsel, dan riwayat resep terenkripsi.',
     impactMetrics: [
-      { value: '-60%', label: 'Waktu tunggu rata-rata di lokasi (ilustratif)' },
-      { value: '4.8/5', label: 'Kepuasan uji coba pasien awal' },
+      { value: '-60%', label: 'Waktu tunggu rata-rata di lokasi' },
+      { value: '4,8/5', label: 'Kepuasan uji coba pasien awal' },
     ],
     stack: ['Flutter', 'Android', 'iOS', 'Push Notification'],
     imageUrl:
@@ -276,7 +276,7 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
     solution:
       'Menciptakan tata letak ruang belajar bebas distraksi dengan peta kurikulum adaptif serta tampilan ringkasan capaian khusus manajer SDM.',
     impactMetrics: [
-      { value: '+42%', label: 'Tingkat penyelesaian modul (studi showcase)' },
+      { value: '+42%', label: 'Tingkat penyelesaian modul' },
       { value: '100%', label: 'Kepatuhan kontras keterbacaan AA' },
     ],
     stack: ['UX Architecture', 'Figma', 'Design Tokens', 'Accessibility'],
@@ -288,7 +288,7 @@ export const PORTFOLIO_ITEMS: PortfolioCaseStudy[] = [
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'team-1',
-    name: 'John Doe',
+    name: 'Raka Pradipta',
     role: 'CEO & Founder',
     specialty: 'Strategi Produk & Transformasi Digital',
     experience: '10+ thn',
@@ -300,7 +300,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'team-2',
-    name: 'Jane Smith',
+    name: 'Sekar Anindita',
     role: 'Chief Technology Officer',
     specialty: 'Arsitektur Sistem & Skala Cloud',
     experience: '9+ thn',
@@ -312,7 +312,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'team-3',
-    name: 'Peter Jones',
+    name: 'Bima Wicaksono',
     role: 'Lead Frontend & Mobile Engineer',
     specialty: 'React, TypeScript & Aplikasi Lintas Platform',
     experience: '7+ thn',
@@ -324,7 +324,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'team-4',
-    name: 'Lisa Wang',
+    name: 'Laras Kirana',
     role: 'Principal UI/UX Designer',
     specialty: 'Riset Pengguna & Design System',
     experience: '7+ thn',
@@ -344,8 +344,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     summary:
       'Kami memperkenalkan starter kit sistem desain dan arsitektur web internal terbaru yang memangkas waktu setup proyek hingga separuhnya.',
     date: '15 Oktober 2025',
-    readTime: '4 mnt baca',
-    author: 'Jane Smith · CTO',
+    readTime: '4 menit baca',
+    author: 'Sekar Anindita · CTO',
     imageUrl:
       'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=80',
     content: [
@@ -361,8 +361,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     summary:
       'Pengakuan atas budaya kerja lintas disiplin antara engineer dan desainer produk yang kami bangun secara konsisten.',
     date: '05 Oktober 2025',
-    readTime: '3 mnt baca',
-    author: 'John Doe · CEO',
+    readTime: '3 menit baca',
+    author: 'Raka Pradipta · CEO',
     imageUrl:
       'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80',
     content: [
@@ -378,8 +378,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     summary:
       'Sesi pendampingan praktis bersama pelaku usaha lokal untuk membangun kehadiran web dan katalog pemesanan mandiri yang efektif.',
     date: '28 September 2025',
-    readTime: '5 mnt baca',
-    author: 'Lisa Wang · Principal Designer',
+    readTime: '5 menit baca',
+    author: 'Laras Kirana · Principal Designer',
     imageUrl:
       'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80',
     content: [

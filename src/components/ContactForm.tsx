@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FiArrowUpRight, FiCheckCircle, FiClock, FiMail, FiMapPin } from 'react-icons/fi';
 import type { ServiceCategory } from '../data/studioData';
 
@@ -11,6 +11,11 @@ const TOPICS: InquiryTopic[] = [
   'Kolaborasi Penuh',
 ];
 
+type FieldName = 'name' | 'email' | 'message';
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const FIELD_ORDER: FieldName[] = ['name', 'email', 'message'];
+
 interface ContactFormProps {
   selectedService?: ServiceCategory | null;
 }
@@ -21,13 +26,22 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<{
     name: string;
     email: string;
+    company: string;
     topic: InquiryTopic;
   } | null>(null);
+  const submitTimerRef = useRef<number | null>(null);
+  const topicRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (selectedService) {
@@ -36,35 +50,59 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
     }
   }, [selectedService]);
 
+  const handleTopicKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    const nextIdx = (idx + step + TOPICS.length) % TOPICS.length;
+    setTopic(TOPICS[nextIdx]);
+    topicRefs.current[nextIdx]?.focus();
+  };
+
+  const clearFieldError = (field: FieldName) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedMessage = message.trim();
+    const nextErrors: FieldErrors = {};
 
     if (trimmedName.length < 2) {
-      setErrorMsg('Masukkan nama lengkap Anda minimal 2 karakter agar kami tahu kepada siapa harus menyapa.');
-      return;
+      nextErrors.name = 'Masukkan nama lengkap minimal 2 karakter.';
     }
-
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMsg('Format alamat email belum tepat. Gunakan format seperti nama@perusahaan.com.');
-      return;
+      nextErrors.email = 'Format email belum tepat, contoh: nama@perusahaan.com.';
+    }
+    if (trimmedMessage.length < 15) {
+      nextErrors.message = 'Tuliskan gambaran proyek minimal 15 karakter.';
     }
 
-    if (trimmedMessage.length < 15) {
-      setErrorMsg('Tuliskan gambaran singkat proyek minimal 15 karakter agar tim kami dapat menyiapkan respons yang relevan.');
+    setErrors(nextErrors);
+    const firstInvalid = FIELD_ORDER.find((field) => nextErrors[field]);
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
       return;
     }
 
     setIsSubmitting(true);
-    window.setTimeout(() => {
+    // Situs demo: tidak ada backend, pengiriman hanya disimulasikan.
+    submitTimerRef.current = window.setTimeout(() => {
+      submitTimerRef.current = null;
       setIsSubmitting(false);
       setSubmittedData({
         name: trimmedName,
         email: trimmedEmail,
+        company: company.trim(),
         topic,
       });
       setName('');
@@ -74,19 +112,40 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
     }, 450);
   };
 
+  const inputClass = (field?: FieldName) =>
+    `w-full px-4 py-3 rounded-xl bg-paper border text-ink placeholder:text-pewter focus:outline-none focus:border-cobalt transition-colors ${
+      field && errors[field] ? 'border-red-600' : 'border-hairline'
+    }`;
+
+  const fieldError = (field: FieldName) =>
+    errors[field] ? (
+      <p id={`${field}-error`} className="mt-1.5 text-sm text-red-700">
+        {errors[field]}
+      </p>
+    ) : null;
+
+  const fieldA11y = (field: FieldName) => ({
+    'aria-invalid': errors[field] ? true : undefined,
+    'aria-describedby': errors[field] ? `${field}-error` : undefined,
+  });
+
   return (
     <section id="contact" className="bg-paper py-20 lg:py-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Kolom Kiri: Informasi Konsultasi & Kontak Langsung */}
           <div className="lg:col-span-5">
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12]">
-              Mari petakan langkah pertama produk digital Anda.
+            <h2
+              id="contact-title"
+              tabIndex={-1}
+              className="font-display font-bold text-3xl sm:text-4xl lg:text-[2.65rem] text-ink leading-[1.12] focus:outline-none"
+            >
+              Ceritakan proyek Anda. Kami balas dalam 1 hari kerja.
             </h2>
 
             <p className="mt-5 text-graphite text-base sm:text-lg leading-relaxed">
-              Ceritakan target rilis, tantangan sistem saat ini, atau ide produk baru Anda. Tim inti
-              kami akan merespons dengan estimasi alur kerja awal yang konkret.
+              Tulis apa yang ingin dibangun, kendala yang sedang dihadapi, dan target rilisnya.
+              Kami akan membalas dengan langkah awal dan perkiraan durasi.
             </p>
 
             <div className="mt-10 pt-8 border-t border-hairline space-y-5">
@@ -95,12 +154,12 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                   <FiMail size={18} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-medium text-pewter">Email Diskusi Proyek</p>
+                  <p className="text-xs font-medium text-pewter">Email</p>
                   <a
-                    href="mailto:halo@arkastudio.id"
-                    className="font-mono text-sm font-medium text-ink hover:text-cobalt transition-colors"
+                    href="mailto:halo@arkastudio.example"
+                    className="tabular-nums text-sm font-medium text-ink hover:text-cobalt transition-colors"
                   >
-                    halo@arkastudio.id
+                    halo@arkastudio.example
                   </a>
                 </div>
               </div>
@@ -110,9 +169,9 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                   <FiMapPin size={18} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-medium text-pewter">Studio &amp; Jangkauan Kerja</p>
+                  <p className="text-xs font-medium text-pewter">Lokasi</p>
                   <p className="text-sm font-medium text-ink">
-                    Jakarta Selatan · Kolaborasi Hibrida &amp; Remote Se-Indonesia
+                    Jakarta Selatan, bisa bekerja jarak jauh dengan klien di seluruh Indonesia
                   </p>
                 </div>
               </div>
@@ -122,8 +181,8 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                   <FiClock size={18} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-medium text-pewter">Waktu Respons Standar</p>
-                  <p className="font-mono text-sm text-ink">Sen–Jum · Maksimal 1×24 jam kerja</p>
+                  <p className="text-xs font-medium text-pewter">Waktu balasan</p>
+                  <p className="tabular-nums text-sm text-ink">Senin–Jumat, paling lambat 1 hari kerja</p>
                 </div>
               </div>
             </div>
@@ -137,21 +196,29 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                   <FiCheckCircle size={24} aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 font-display font-extrabold text-2xl sm:text-3xl text-ink">
-                  Rincian awal proyek telah tercatat.
+                  Rincian proyek terkirim.
                 </h3>
                 <p className="mt-3 text-graphite text-base leading-relaxed max-w-[56ch]">
-                  Terima kasih, <strong className="text-ink">{submittedData.name}</strong>. Simulasi
-                  pengiriman untuk kebutuhan{' '}
-                  <strong className="text-ink">{submittedData.topic}</strong> telah berhasil—pada
-                  lingkungan produksi, konfirmasi otomatis dikirimkan ke{' '}
-                  <span className="font-mono text-sm text-ink">{submittedData.email}</span>.
+                  Terima kasih, <strong className="text-ink">{submittedData.name}</strong>
+                  {submittedData.company && (
+                    <>
+                      {' '}dari <strong className="text-ink">{submittedData.company}</strong>
+                    </>
+                  )}
+                  . Rincian kebutuhan{' '}
+                  <strong className="text-ink">{submittedData.topic}</strong> sudah kami terima.
+                </p>
+                <p className="mt-3 text-sm text-pewter leading-relaxed max-w-[56ch]">
+                  Catatan: ini situs demo, jadi data tidak benar-benar dikirim dan tidak ada email
+                  yang dikirim ke{' '}
+                  <span className="tabular-nums text-ink">{submittedData.email}</span>.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedData(null)}
                   className="mt-7 inline-flex items-center gap-2 bg-ink hover:bg-ink-elevated text-white text-sm font-semibold px-6 py-3 rounded-full transition-colors cursor-pointer"
                 >
-                  Kirim Rincian Proyek Lain
+                  Kirim rincian proyek lain
                 </button>
               </div>
             ) : (
@@ -161,22 +228,27 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                     id="topic-group-label"
                     className="block text-sm font-semibold text-ink mb-3"
                   >
-                    Fokus Kebutuhan Utama
+                    Kebutuhan utama
                   </span>
                   <div
                     role="radiogroup"
                     aria-labelledby="topic-group-label"
                     className="flex flex-wrap gap-2"
                   >
-                    {TOPICS.map((item) => {
+                    {TOPICS.map((item, idx) => {
                       const isSelected = topic === item;
                       return (
                         <button
                           key={item}
+                          ref={(el) => {
+                            topicRefs.current[idx] = el;
+                          }}
                           type="button"
                           role="radio"
                           aria-checked={isSelected}
+                          tabIndex={isSelected ? 0 : -1}
                           onClick={() => setTopic(item)}
+                          onKeyDown={(e) => handleTopicKeyDown(e, idx)}
                           className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                             isSelected
                               ? 'bg-cobalt text-white'
@@ -190,19 +262,10 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                   </div>
                 </div>
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="mt-5 rounded-xl bg-paper border border-cobalt px-4 py-3 text-sm text-ink"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label htmlFor="name" className="block text-sm font-semibold text-ink mb-2">
-                      Nama Lengkap
+                      Nama lengkap
                     </label>
                     <input
                       type="text"
@@ -211,15 +274,20 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                       autoComplete="name"
                       placeholder="Mis. Nadia Pratama"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-paper border border-hairline text-ink placeholder:text-pewter focus:outline-none focus:border-cobalt transition-colors"
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        clearFieldError('name');
+                      }}
+                      className={inputClass('name')}
                       required
+                      {...fieldA11y('name')}
                     />
+                    {fieldError('name')}
                   </div>
 
                   <div>
                     <label htmlFor="email" className="block text-sm font-semibold text-ink mb-2">
-                      Email Kerja
+                      Email kerja
                     </label>
                     <input
                       type="email"
@@ -228,16 +296,21 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                       autoComplete="email"
                       placeholder="nadia@perusahaan.id"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-paper border border-hairline text-ink placeholder:text-pewter focus:outline-none focus:border-cobalt transition-colors"
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldError('email');
+                      }}
+                      className={inputClass('email')}
                       required
+                      {...fieldA11y('email')}
                     />
+                    {fieldError('email')}
                   </div>
                 </div>
 
                 <div className="mt-5">
                   <label htmlFor="company" className="block text-sm font-semibold text-ink mb-2">
-                    Nama Perusahaan / Startup <span className="font-normal text-pewter">(Opsional)</span>
+                    Nama perusahaan <span className="font-normal text-pewter">(opsional)</span>
                   </label>
                   <input
                     type="text"
@@ -247,13 +320,13 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                     placeholder="Mis. PT Nusantara Digital"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-paper border border-hairline text-ink placeholder:text-pewter focus:outline-none focus:border-cobalt transition-colors"
+                    className={inputClass()}
                   />
                 </div>
 
                 <div className="mt-5">
                   <label htmlFor="message" className="block text-sm font-semibold text-ink mb-2">
-                    Gambaran Proyek &amp; Target Waktu
+                    Gambaran proyek &amp; target waktu
                   </label>
                   <textarea
                     id="message"
@@ -261,22 +334,27 @@ const ContactForm: React.FC<ContactFormProps> = ({ selectedService }) => {
                     rows={4}
                     placeholder="Ceritakan produk yang ingin dibangun atau ditingkatkan, fitur utama, serta perkiraan jadwal rilis..."
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-paper border border-hairline text-ink placeholder:text-pewter focus:outline-none focus:border-cobalt transition-colors resize-y"
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      clearFieldError('message');
+                    }}
+                    className={`${inputClass('message')} resize-y`}
                     required
+                    {...fieldA11y('message')}
                   />
+                  {fieldError('message')}
                 </div>
 
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
                   <p className="text-xs text-pewter">
-                    Seluruh informasi proyek dijaga kerahasiaannya sejak diskusi pertama.
+                    Formulir demo: data tidak dikirim atau disimpan ke mana pun.
                   </p>
                   <button
                     type="submit"
                     disabled={isSubmitting}
                     className="inline-flex items-center justify-center gap-2 bg-cobalt hover:bg-cobalt-deep disabled:opacity-60 text-white font-semibold py-3.5 px-7 rounded-full transition-colors cursor-pointer"
                   >
-                    {isSubmitting ? 'Menyiapkan Ringkasan...' : 'Kirim Rincian Proyek'}
+                    {isSubmitting ? 'Mengirim…' : 'Kirim rincian proyek'}
                     <FiArrowUpRight size={18} aria-hidden="true" />
                   </button>
                 </div>

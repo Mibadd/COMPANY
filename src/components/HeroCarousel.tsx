@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
-import { FiArrowUpRight, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiPause, FiPlay } from 'react-icons/fi';
 
 import 'swiper/css';
 import 'swiper/css/effect-fade';
@@ -16,6 +16,35 @@ interface HeroCarouselProps {
 const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [prefersReducedMotion] = useState<boolean>(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  // Autoplay dimatikan bila pengguna meminta gerakan minimal (WCAG 2.2.2).
+  const [isPlaying, setIsPlaying] = useState<boolean>(!prefersReducedMotion);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+
+  const isRunning = isPlaying && !isHovered;
+
+  const togglePlay = () => {
+    if (!swiperInstance) return;
+    if (isPlaying) {
+      swiperInstance.autoplay.stop();
+    } else {
+      swiperInstance.autoplay.start();
+      if (isHovered) swiperInstance.autoplay.pause();
+    }
+    setIsPlaying((prev) => !prev);
+  };
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    if (isPlaying) swiperInstance?.autoplay.pause();
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    if (isPlaying) swiperInstance?.autoplay.resume();
+  };
 
   const handleTabClick = (index: number) => {
     setActiveIndex(index);
@@ -34,7 +63,11 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
   };
 
   return (
-    <div className="bg-ink text-canvas rounded-2xl overflow-hidden shadow-stage flex flex-col">
+    <div
+      className="bg-ink text-canvas rounded-2xl overflow-hidden shadow-stage flex flex-col"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       {/* Bar kontrol disiplin layanan di bagian atas dek */}
       <div className="px-4 sm:px-6 pt-4 pb-3 border-b border-ink-border flex flex-wrap items-center justify-between gap-3">
         <div
@@ -50,6 +83,8 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
+                aria-controls={`hero-panel-${slide.id}`}
+                id={`hero-tab-${slide.id}`}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => handleTabClick(idx)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
@@ -66,6 +101,14 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? 'Jeda pergantian otomatis' : 'Putar pergantian otomatis'}
+            className="w-8 h-8 rounded-full bg-ink-elevated hover:bg-ink-border text-silver-tint hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {isPlaying ? <FiPause size={14} /> : <FiPlay size={14} />}
+          </button>
           <button
             type="button"
             onClick={() => swiperInstance?.slidePrev()}
@@ -89,9 +132,16 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
       <div className="grid grid-cols-3 gap-1.5 px-4 sm:px-6 pt-2.5" aria-hidden="true">
         {HERO_SLIDES.map((slide, idx) => (
           <div key={slide.id} className="h-1 rounded-full bg-ink-border overflow-hidden">
-            {activeIndex === idx && (
-              <div key={`${slide.id}-${activeIndex}`} className="h-full bg-cobalt animate-slide-progress" />
-            )}
+            {activeIndex === idx &&
+              (isPlaying ? (
+                <div
+                  key={`${slide.id}-${activeIndex}`}
+                  className="h-full bg-cobalt animate-slide-progress"
+                  style={{ animationPlayState: isRunning ? 'running' : 'paused' }}
+                />
+              ) : (
+                <div className="h-full w-full bg-cobalt" />
+              ))}
           </div>
         ))}
       </div>
@@ -105,20 +155,35 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
         loop={true}
         effect="fade"
         fadeEffect={{ crossFade: true }}
-        autoplay={{
-          delay: 5200,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true,
-        }}
+        autoplay={
+          prefersReducedMotion
+            ? false
+            : {
+                delay: 5200,
+                disableOnInteraction: false,
+              }
+        }
         className="w-full"
       >
-        {HERO_SLIDES.map((slide) => (
+        {HERO_SLIDES.map((slide, idx) => (
           <SwiperSlide key={slide.id}>
-            <div className="p-4 sm:p-6 flex flex-col gap-5">
+            <div
+              id={`hero-panel-${slide.id}`}
+              role="tabpanel"
+              aria-labelledby={`hero-tab-${slide.id}`}
+              inert={activeIndex !== idx}
+              className="p-4 sm:p-6 flex flex-col gap-5"
+            >
               <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-ink-elevated">
                 <img
                   src={slide.imageUrl}
+                  srcSet={[640, 960, 1400]
+                    .map((w) => `${slide.imageUrl.replace(/w=\d+/, `w=${w}`)} ${w}w`)
+                    .join(', ')}
+                  sizes="(min-width: 1280px) 760px, (min-width: 1024px) 55vw, 100vw"
                   alt={`${slide.projectTitle} — ${slide.discipline}`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-transparent" />
@@ -133,7 +198,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
                     {slide.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="font-mono text-[11px] px-2.5 py-1 rounded-full bg-ink/85 text-silver-tint border border-ink-border"
+                        className="tabular-nums text-xs px-2.5 py-1 rounded-full bg-ink/85 text-silver-tint border border-ink-border"
                       >
                         {tech}
                       </span>
@@ -143,7 +208,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-end pt-1">
-                <div className="sm:col-span-8">
+                <div className="sm:col-span-7">
                   <p className="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
                     {slide.headline}
                   </p>
@@ -152,9 +217,9 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
                   </p>
                 </div>
 
-                <div className="sm:col-span-4 pt-4 sm:pt-0 sm:pl-5 border-t sm:border-t-0 sm:border-l border-ink-border flex flex-col justify-between gap-2">
+                <div className="sm:col-span-5 pt-4 sm:pt-0 sm:pl-5 border-t sm:border-t-0 sm:border-l border-ink-border flex flex-col justify-between gap-2">
                   <div>
-                    <p className="font-mono font-semibold text-2xl text-white">
+                    <p className="tabular-nums font-semibold text-2xl text-white">
                       {slide.metricValue}
                     </p>
                     <p className="text-xs text-silver-tint leading-snug mt-0.5">
@@ -164,7 +229,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onSelectService }) => {
                   <button
                     type="button"
                     onClick={() => onSelectService?.(slide.discipline)}
-                    className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-cobalt-tint transition-colors cursor-pointer"
+                    className="mt-1 inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-white hover:text-cobalt-tint transition-colors cursor-pointer"
                   >
                     Konsultasi {slide.discipline}
                     <FiArrowUpRight size={14} aria-hidden="true" />
